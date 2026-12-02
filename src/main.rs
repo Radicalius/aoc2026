@@ -3,6 +3,8 @@ use std::process;
 
 use clap::Parser;
 
+mod day1;
+
 pub trait Solution {
     fn part1(&self, inp: &str) -> i64;
     fn part2(&self, inp: &str) -> i64;
@@ -13,10 +15,10 @@ struct Args {
     #[arg(short, long)]
     day: Option<u8>,
     
-    #[arg(short, long)]
+    #[arg(long)]
     part1: bool,
 
-    #[arg(short, long)]
+    #[arg(long)]
     part2: bool,
 
     #[arg(short, long)]
@@ -27,17 +29,19 @@ struct Args {
 }
 
 fn read_file(fname: &str) -> String {
-    match fs::read_to_string("example.txt") {
+    match fs::read_to_string(fname) {
         Ok(s) => s,
         Err(e) => {
-            println!("error opening file {}: {:?}", fname, e);
+            println!("error opening file {}: {}", fname, e);
             process::exit(1); 
         }
     }
 }
 
 fn main() {
-    let solutions: Vec<Box<dyn Solution>> = vec![];
+    let solutions: Vec<Box<dyn Solution>> = vec![
+        Box::from(day1::Day1Solution{})
+    ];
 
     let args = Args::parse();
 
@@ -50,13 +54,13 @@ fn main() {
             if args.part1 || part_unspecified {
                 println!("\tpart 1");
                 if args.sample || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/part1/sample.txt", day+1));
+                    let contents = read_file(&format!("data/day{}/sample.txt", day+1));
                     let sol = solutions[day].part1(&contents);
                     println!("\t\tsample: {}", sol);
                 }
 
                 if args.puzzle || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/part1/puzzle.txt", day+1));
+                    let contents = read_file(&format!("data/day{}/puzzle.txt", day+1));
                     let sol = solutions[day].part1(&contents);
                     println!("\t\tpuzzle: {}", sol);
                 }
@@ -65,14 +69,14 @@ fn main() {
             if args.part2 || part_unspecified{
                 println!("\tpart 2");
                 if args.sample || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/part2/sample.txt", day+1));
-                    let sol = solutions[day].part1(&contents);
+                    let contents = read_file(&format!("data/day{}/sample.txt", day+1));
+                    let sol = solutions[day].part2(&contents);
                     println!("\t\tsample: {}", sol);
                 }
 
                 if args.puzzle || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/part2/puzzle.txt", day+1));
-                    let sol = solutions[day].part1(&contents);
+                    let contents = read_file(&format!("data/day{}/puzzle.txt", day+1));
+                    let sol = solutions[day].part2(&contents);
                     println!("\t\tpuzzle: {}", sol);
                 }
             }
