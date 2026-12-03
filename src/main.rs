@@ -23,20 +23,7 @@ struct Args {
     part2: bool,
 
     #[arg(short, long)]
-    sample: bool,
-
-    #[arg(short, long)]
-    puzzle: bool
-}
-
-fn read_file(fname: &str) -> String {
-    match fs::read_to_string(fname) {
-        Ok(s) => s,
-        Err(e) => {
-            println!("error opening file {}: {}", fname, e);
-            process::exit(1); 
-        }
-    }
+    input: Option<String>
 }
 
 fn main() {
@@ -48,38 +35,72 @@ fn main() {
     let args = Args::parse();
 
     let part_unspecified = !args.part1 && !args.part2;
-    let input_unspecified = !args.sample && !args.puzzle;
 
     for day in 0..solutions.len() {
         if args.day.is_none() || args.day.unwrap() == (day + 1) as u8 {
             println!("day {}", day+1);
-            if args.part1 || part_unspecified {
-                println!("\tpart 1");
-                if args.sample || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/sample.txt", day+1));
-                    let sol = solutions[day].part1(&contents);
-                    println!("\t\tsample: {}", sol);
+
+            let dir = format!("data/day{}", day+1);
+            let files = std::fs::read_dir(&dir);
+            let unwrapped_files = match files {
+                Ok(f) => f,
+                Err(e) => {
+                    println!("skipping path {} due to error listing files: {}", dir, e);
+                    continue;
+                }
+            };
+
+            let mut file_pairs: Vec<(String, String)> = vec![];
+
+            for entry in unwrapped_files {
+                let file = match entry {
+                    Ok(f) => f,
+                    Err(e) => {
+                        println!("skipping file due to error loading metadata: {}", e);
+                        continue;
+                    }
+                };
+
+                let file_name = match file.file_name().into_string() {
+                    Ok(s) => s,
+                    Err(e) => {
+                        println!("skipping file due to unparsable filename: {}", e.display());
+                        continue;
+                    }
+                };
+
+                if let Some(input) = args.input.as_deref() {
+                    if input != file_name.as_str() {
+                        continue;
+                    }
                 }
 
-                if args.puzzle || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/puzzle.txt", day+1));
-                    let sol = solutions[day].part1(&contents);
-                    println!("\t\tpuzzle: {}", sol);
+                let cont = match fs::read_to_string(file.path()) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        println!("error opening file {}: {}", file.path().to_string_lossy(), e);
+                        process::exit(1); 
+                    }
+                };
+
+                file_pairs.push((file_name, cont));
+            }
+
+            if args.part1 || part_unspecified {
+                println!("\tpart 1");
+
+                for file_pair in &file_pairs {
+                    let sol = solutions[day].part1(&file_pair.1);
+                    println!("\t\t{}: {}", file_pair.0, sol);
                 }
             }
 
             if args.part2 || part_unspecified{
                 println!("\tpart 2");
-                if args.sample || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/sample.txt", day+1));
-                    let sol = solutions[day].part2(&contents);
-                    println!("\t\tsample: {}", sol);
-                }
 
-                if args.puzzle || input_unspecified {
-                    let contents = read_file(&format!("data/day{}/puzzle.txt", day+1));
-                    let sol = solutions[day].part2(&contents);
-                    println!("\t\tpuzzle: {}", sol);
+                for file_pair in &file_pairs {
+                    let sol = solutions[day].part2(&file_pair.1);
+                    println!("\t\t{}: {}", file_pair.0, sol);
                 }
             }
         }
