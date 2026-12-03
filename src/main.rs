@@ -4,6 +4,7 @@ use std::process;
 use clap::Parser;
 
 mod day1;
+mod day2;
 
 pub trait Solution {
     fn part1(&self, inp: &str) -> i64;
@@ -40,7 +41,8 @@ fn read_file(fname: &str) -> String {
 
 fn main() {
     let solutions: Vec<Box<dyn Solution>> = vec![
-        Box::from(day1::Day1Solution{})
+        Box::from(day1::Day1Solution{}),
+        Box::from(day2::Day2Solution{})
     ];
 
     let args = Args::parse();
@@ -49,7 +51,7 @@ fn main() {
     let input_unspecified = !args.sample && !args.puzzle;
 
     for day in 0..solutions.len() {
-        if args.day.is_none() || args.day.unwrap() == (day - 1) as u8 {
+        if args.day.is_none() || args.day.unwrap() == (day + 1) as u8 {
             println!("day {}", day+1);
             if args.part1 || part_unspecified {
                 println!("\tpart 1");
