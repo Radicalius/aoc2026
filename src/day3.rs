@@ -1,0 +1,91 @@
+use std::collections::{HashSet};
+
+use crate::Solution;
+
+pub struct Day3Solution {}
+
+impl Day3Solution {
+  fn parse(inp: &str) -> HashSet<(u32, u32)> {
+    let mut res: HashSet<(u32, u32)> = HashSet::new();
+    for (i, line) in inp.split("\n").enumerate() {
+      for (j, char) in line.chars().enumerate() {
+        if char == '#' {
+          res.insert((i as u32, j as u32));
+        }
+      }
+    }
+
+    res
+  }
+}
+
+impl Solution for Day3Solution {
+  fn part1(&self, inp: &str) -> i64 {
+    let parsed = Day3Solution::parse(inp);
+    let mut count = 0;
+
+    for elem1 in &parsed {
+      for elem2 in &parsed {
+        if elem1.0 >= elem2.0 || elem1.1 >= elem2.1 {
+          continue;
+        }
+
+        if elem2.0 - elem1.0 != elem2.1 - elem1.1 {
+          continue;
+        }
+
+        if !parsed.contains(&(elem1.0, elem2.1)) || !parsed.contains(&(elem2.0, elem1.1)) {
+          continue;
+        }
+
+        count += 1;
+      }
+    }
+
+    return count;
+  }
+
+  fn part2(&self, inp: &str) -> i64 {
+    let parsed = Day3Solution::parse(inp);
+    let mut count = 0;
+
+    for elem1 in &parsed {
+      for elem2 in &parsed {
+        if elem1.0 >= elem2.0 || elem1.1 > elem2.1 {
+          continue;
+        }
+
+        let ax = elem1.0 as f32;
+        let ay = elem1.1 as f32;
+        let bx = elem2.0 as f32;
+        let by = elem2.1 as f32;
+
+        let centerx = ax + (bx - ax) / 2.0;
+        let centery = ay + (by - ay) / 2.0;
+        let hx = ax - centerx;
+        let hy      = ay - centery;
+
+        let cx = centerx - hy;
+        let cy = centery + hx;
+        let dx = centerx + hy;
+        let dy = centery - hx;
+
+        if (cx as u32) as f32 != cx || 
+           (cy as u32) as f32 != cy ||
+           (dx as u32) as f32 != dx ||
+           (dy as u32) as f32 != dy {
+            continue;
+           }  
+
+        if !parsed.contains(&(cx as u32, cy as u32)) ||
+           !parsed.contains(&(dx as u32, dy as u32)) {
+          continue;
+        }
+
+        count += 1;
+      }
+    }
+
+    return count;
+  }
+}

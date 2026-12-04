@@ -5,6 +5,7 @@ use clap::Parser;
 
 mod day1;
 mod day2;
+mod day3;
 
 pub trait Solution {
     fn part1(&self, inp: &str) -> i64;
@@ -29,7 +30,8 @@ struct Args {
 fn main() {
     let solutions: Vec<Box<dyn Solution>> = vec![
         Box::from(day1::Day1Solution{}),
-        Box::from(day2::Day2Solution{})
+        Box::from(day2::Day2Solution{}),
+        Box::from(day3::Day3Solution{})
     ];
 
     let args = Args::parse();
