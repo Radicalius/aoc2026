@@ -1,4 +1,3 @@
-use core::num;
 use std::collections::HashSet;
 
 use regex::{Captures, Regex};
@@ -48,7 +47,7 @@ impl Button {
     let mut num = 0;
     let mut remaining = previous;
     while d > 0 {
-      let div = (remaining / d);
+      let div = remaining / d;
       num += div * (10 as i64).pow(p as u32);
       remaining -= div * d;
       d /= 8;
@@ -84,59 +83,45 @@ impl Button {
 pub struct Day5Solution {}
 
 impl Day5Solution {
-  fn capture_to_int(cap: &Captures<'_>, ind: usize) -> Result<i64, bool> {
-    let at_ind = match cap.get(ind) {
-        Some(s) => s,
-        None => return Err(true)
-    };
-
-    let at_ind_str = at_ind.as_str();
-
-    return match at_ind_str.parse::<i64>() {
-      Ok(s) => Ok(s),
-      Err(_) => Err(true)
-    };
-  }
-
-  fn parse_button_type(buttons: &mut Vec<Button>, inp: &str, regex: &str, parse_a: bool, parse_b: bool, op: ButtonOp) {
-    let re = Regex::new(regex).unwrap();
-    for cap in re.captures_iter(inp) {
-      let mut a: Option<i64> = None;
-      let mut b: Option<i64> = None;
-
-      if parse_a {
-        a = match Day5Solution::capture_to_int(&cap, 1) {
-          Ok(a) => Some(a),
-          Err(m) => {
-            println!("warning: skipping malformed button input");
-            return;
-          }
-        };
-      }
-
-      if parse_b {
-        b = match Day5Solution::capture_to_int(&cap, 2) {
-          Ok(a) => Some(a),
-          Err(m) => {
-            println!("warning: skipping malformed button input: {}", m);
-            return;
-          }
-        };
-      }
-
-      buttons.push(Button { a: a, b: b, op: op });
-    }
-  }
-
   fn parse(inp: &str) -> Vec<Button> {
     let mut buttons: Vec<Button> = vec![];
 
-    Day5Solution::parse_button_type(&mut buttons, inp, r"\[(\d)\]", true, false, ButtonOp::Append);
-    Day5Solution::parse_button_type(&mut buttons, inp, r"\[\*(\d)\]", true, false, ButtonOp::Multiply);
-    Day5Solution::parse_button_type(&mut buttons, inp, r"\[/(\d)\]", true, false, ButtonOp::Divide);
-    Day5Solution::parse_button_type(&mut buttons, inp, r"\[(\d)->(\d)\]", true, true, ButtonOp::Replace);
-    Day5Solution::parse_button_type(&mut buttons, inp, r"\[oct\]", false, false, ButtonOp::Octal);
-    Day5Solution::parse_button_type(&mut buttons, inp, r"\[bksp\]", false, false, ButtonOp::Delete);
+    for button_def in inp.split("] [") {
+      let cleaned_def = &button_def.trim().replace("[", "").replace("]", "");
+      if cleaned_def.len() == 0 {
+        continue;
+      }
+
+      else if cleaned_def == "bksp" {
+        buttons.push(Button { a: None, b: None, op: ButtonOp::Delete });
+      }
+
+      else if cleaned_def == "oct" {
+        buttons.push(Button { a: None, b: None, op: ButtonOp::Octal });
+      }
+
+      else if cleaned_def.starts_with("*") {
+        let a = cleaned_def.replace("*", "").parse::<i64>().expect("error parsing mult");
+        buttons.push(Button { a: Some(a), b: None, op: ButtonOp::Multiply });
+      }
+
+      else if cleaned_def.starts_with("/") {
+        let a = cleaned_def.replace("/", "").parse::<i64>().expect("error parsing div");
+        buttons.push(Button { a: Some(a), b: None, op: ButtonOp::Divide });
+      }
+
+      else if cleaned_def.contains("->") {
+        let parts = cleaned_def.split("->").collect::<Vec<&str>>();
+        let a = parts[0].parse::<i64>().expect("error parsing -> [0]");
+        let b = parts[1].parse::<i64>().expect("error parsing -> [0]");
+        buttons.push(Button { a: Some(a), b: Some(b), op: ButtonOp::Replace });
+      }
+
+      else {
+        let a = cleaned_def.parse::<i64>().expect("error parsing mult");
+        buttons.push(Button { a: Some(a), b: None, op: ButtonOp::Append });
+      }
+    }
 
     buttons
   }
