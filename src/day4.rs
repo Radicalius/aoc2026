@@ -10,11 +10,11 @@ impl Day4Solution {
     'o: for l in 1..chars.len() {
       for s in 0..l {
         let mut i = s;
-        let mut c = ' ';
+        let mut c: Option<char> = None;
         while i < chars.len() {
-          if c == ' ' && chars[i] != '?' {
-            c = chars[i];
-          } else if chars[i] != '?' && chars[i] != c {
+          if c.is_none() && chars[i] != '?' {
+            c = Some(chars[i]);
+          } else if chars[i] != '?' && chars[i] != c.unwrap_or(' ') {
             barcode_cost += 1;
             continue 'o;
           }

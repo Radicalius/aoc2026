@@ -1,16 +1,40 @@
-use std::collections::{HashSet};
-
 use crate::Solution;
+
+struct SparseSet {
+  elems: Vec<(u32, u32)>,
+  sparse: Vec<bool>
+}
+
+impl SparseSet {
+  fn new(l: usize) -> SparseSet {
+    let mut sparse: Vec<bool> = Vec::new();
+    sparse.resize(l, false);
+
+    return SparseSet { 
+      elems: Vec::new(), 
+      sparse: sparse
+    }
+  }
+
+  fn insert(&mut self, inp: &(u32, u32)) {
+    self.elems.push(*inp);
+    self.sparse[(inp.1 * inp.0) as usize] = true;
+  }
+
+  fn contains(&self, inp: &(u32, u32)) -> bool {
+    return self.sparse[(inp.1 * inp.0) as usize];
+  }
+}
 
 pub struct Day3Solution {}
 
 impl Day3Solution {
-  fn parse(inp: &str) -> HashSet<(u32, u32)> {
-    let mut res: HashSet<(u32, u32)> = HashSet::new();
+  fn parse(inp: &str) -> SparseSet {
+    let mut res: SparseSet = SparseSet::new(inp.len());
     for (i, line) in inp.split("\n").enumerate() {
       for (j, char) in line.chars().enumerate() {
         if char == '#' {
-          res.insert((i as u32, j as u32));
+          res.insert(&(i as u32, j as u32));
         }
       }
     }
@@ -24,8 +48,8 @@ impl Solution for Day3Solution {
     let parsed = Day3Solution::parse(inp);
     let mut count = 0;
 
-    for elem1 in &parsed {
-      for elem2 in &parsed {
+    for elem1 in &parsed.elems {
+      for elem2 in &parsed.elems {
         if elem1.0 >= elem2.0 || elem1.1 >= elem2.1 {
           continue;
         }
@@ -49,8 +73,8 @@ impl Solution for Day3Solution {
     let parsed = Day3Solution::parse(inp);
     let mut count = 0;
 
-    for elem1 in &parsed {
-      for elem2 in &parsed {
+    for elem1 in &parsed.elems {
+      for elem2 in &parsed.elems {
         if elem1.0 >= elem2.0 || elem1.1 > elem2.1 {
           continue;
         }
