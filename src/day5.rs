@@ -1,7 +1,5 @@
 use std::collections::HashSet;
 
-use regex::{Captures, Regex};
-
 use crate::Solution;
 
 #[derive(Debug)]
@@ -36,22 +34,22 @@ impl Button {
 
   fn base10_to_8(previous: i64) -> i64 {
     let mut d = 1;
-    let mut p = 0;
+    let mut p = 1;
     while d <= previous {
       d *= 8;
-      p += 1;
+      p *= 10;
     }
     d /= 8;
-    p -= 1;
+    p /= 10;
 
     let mut num = 0;
     let mut remaining = previous;
     while d > 0 {
       let div = remaining / d;
-      num += div * (10 as i64).pow(p as u32);
+      num += div * p;
       remaining -= div * d;
       d /= 8;
-      p -= 1;
+      p /= 10;
     }
 
     return num;
@@ -59,7 +57,7 @@ impl Button {
 
   fn replace(start: i64, target: i64, replace: i64) -> i64 {
     let mut out = 0;
-    let mut p = 0;
+    let mut p = 1;
     let mut rem = start;
     loop {
       let mut d = rem % 10;
@@ -67,9 +65,9 @@ impl Button {
         d = replace;
       }
 
-      out += d * (10 as i64).pow(p);
+      out += d * p;
       rem /= 10;
-      p += 1;
+      p *= 10;
 
       if rem == 0 {
         break;
@@ -138,15 +136,15 @@ impl Day5Solution {
     }
   }
 
-  fn part2_recurse(buttons: &Vec<Button>, previous: i64, cache: &mut HashSet<i64>) {
-    if previous >= 10000 || cache.contains(&previous) {
+  fn part2_recurse(buttons: &Vec<Button>, previous: i64, set: &mut [bool; 10000]) {
+    if previous >= 10000 || set[previous as usize] {
       return;
     }
     
-    cache.insert(previous);
+    set[previous as usize] = true;
 
     for button in buttons {
-      Day5Solution::part2_recurse(buttons, button.eval(previous), cache);
+      Day5Solution::part2_recurse(buttons, button.eval(previous), set);
     }
   }
 }
@@ -163,10 +161,17 @@ impl Solution for Day5Solution {
   
   fn part2(&self, inp: &str) -> i64 {
     let buttons = Day5Solution::parse(inp);
-    let mut cache: HashSet<i64> = HashSet::new();
+    let mut cache: [bool; 10000] = [false; 10000];
 
     Day5Solution::part2_recurse(&buttons, 0, &mut cache);
 
-    cache.iter().sum()
+    let mut sum: i64 = 0;
+    for i in 0..10000 {
+      if cache[i] {
+        sum += i as i64;
+      }
+    }
+
+    sum
   }
 }
