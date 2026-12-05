@@ -1,5 +1,6 @@
 use std::fs;
 use std::process;
+use std::time::Instant;
 
 use clap::Parser;
 
@@ -92,8 +93,9 @@ fn main() {
                 println!("\tpart 1");
 
                 for file_pair in &file_pairs {
+                    let start = Instant::now();
                     let sol = solutions[day].part1(&file_pair.1);
-                    println!("\t\t{}: {}", file_pair.0, sol);
+                    println!("\t\t{}: {} ({} ms)", file_pair.0, sol, start.elapsed().as_micros() as f32 / 1000.0);
                 }
             }
 
@@ -101,8 +103,9 @@ fn main() {
                 println!("\tpart 2");
 
                 for file_pair in &file_pairs {
+                    let start = Instant::now();
                     let sol = solutions[day].part2(&file_pair.1);
-                    println!("\t\t{}: {}", file_pair.0, sol);
+                    println!("\t\t{}: {} ({} ms)", file_pair.0, sol, start.elapsed().as_micros() as f32 / 1000.0);
                 }
             }
         }

@@ -14,7 +14,7 @@ impl Day3Solution {
         }
       }
     }
-
+    
     res
   }
 }
