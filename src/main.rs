@@ -9,6 +9,7 @@ mod day2;
 mod day3;
 mod day4;
 mod day5;
+mod day6;
 
 pub trait Solution {
     fn part1(&self, inp: &str) -> i64;
@@ -36,7 +37,8 @@ fn main() {
         Box::from(day2::Day2Solution{}),
         Box::from(day3::Day3Solution{}),
         Box::from(day4::Day4Solution{}),
-        Box::from(day5::Day5Solution{})
+        Box::from(day5::Day5Solution{}),
+        Box::from(day6::Day6Solution{})
     ];
 
     let args = Args::parse();
