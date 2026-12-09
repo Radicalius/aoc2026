@@ -1,15 +1,15 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use crate::{Solution, day7::LocationInstructionType::{Absolute, Between, Relative}};
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Clone)]
 enum LocationInstructionType {
   Absolute,
   Relative,
   Between
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct LocationInstruction<'a> {
   instruction_type: LocationInstructionType,
   target: &'a str,
@@ -89,17 +89,13 @@ impl Day7Solution {
 
     res
   }
-}
 
-impl Solution for Day7Solution {
-  fn part1(&self, inp: &str) -> i64 {
-    let instr = Day7Solution::parse(inp);
-    let mut sol: HashMap<&str, (i64, i64)> = HashMap::new();
-    
+  fn apply_rules<'a>(instr: &Vec<LocationInstruction<'a>>) -> HashMap<&'a str, (i64, i64)> {
+    let mut sol: HashMap<&'a str, (i64, i64)> = HashMap::new();
     for i in 0..100 {
       let mut changed = false;
 
-      for inst in &instr {
+      for inst in instr {
         if !sol.contains_key(&inst.target) {
           let eval = inst.evaluate(&mut sol);
           if eval.is_some() {
@@ -114,11 +110,75 @@ impl Solution for Day7Solution {
       }
     }
 
+    sol
+  }
+}
+
+impl Solution for Day7Solution {
+  fn part1(&self, inp: &str) -> i64 {
+    let instr = Day7Solution::parse(inp);
+    
+    let sol = Day7Solution::apply_rules(&instr);
+
     let res = sol.get("SHOVEL").unwrap();
     res.0 * 1000000 + res.1
   }
 
   fn part2(&self, inp: &str) -> i64 {
+    let mut instr = Day7Solution::parse(inp);
+    let mut inst_map: HashMap<&str, Vec<&LocationInstruction<'_>>> = HashMap::new();
+
+    let mut derived: Vec<LocationInstruction<'_>> = vec![];
+    for inst in &instr {
+      if inst.instruction_type == Relative {
+        let rev_rule = LocationInstruction { instruction_type: Relative, target: inst.a.unwrap(), x: -inst.x, y: -inst.y, a: Some(inst.target), b: None };
+        derived.push(rev_rule);
+      }
+    }
+
+    instr.extend(derived);
+
+    for inst in &instr {
+      if !inst_map.contains_key(inst.target) {
+        inst_map.insert(inst.target, vec![]);
+      }
+
+      inst_map.get_mut(inst.target).unwrap().push(inst);
+    }
+
+    derived = vec![];
+
+    for inst in &instr {
+      if inst.instruction_type == Between {
+        if inst_map.contains_key(inst.a.unwrap()) {
+          for inst2 in inst_map.get(inst.a.unwrap()).unwrap() {
+            if inst2.instruction_type == Relative && inst2.a.unwrap() == inst.target {
+              derived.push(LocationInstruction { instruction_type: Relative, target: inst.b.unwrap(), x: 2 * inst2.x, y: 2 * inst2.y, a: inst.a, b: None });
+              derived.push(LocationInstruction { instruction_type: Relative, target: inst.a.unwrap(), x: -2 * inst2.x, y: -2 * inst2.y, a: inst.b, b: None });
+            }
+          }
+        }
+
+        if inst_map.contains_key(inst.b.unwrap()) {
+          for inst2 in inst_map.get(inst.b.unwrap()).unwrap() {
+            if inst2.instruction_type == Relative && inst2.a.unwrap() == inst.target {
+              derived.push(LocationInstruction { instruction_type: Relative, target: inst.a.unwrap(), x: 2 * inst2.x, y: 2 * inst2.y, a: inst.b, b: None });
+              derived.push(LocationInstruction { instruction_type: Relative, target: inst.b.unwrap(), x: -2 * inst2.x, y: -2 * inst2.y, a: inst.a, b: None });
+            }
+          }
+        }
+      }
+    }
+
+    instr.extend(derived);
+
+    //println!("{:#?}", instr);
+
+    let sol = Day7Solution::apply_rules(&instr);
+
+    println!("{:?}", sol.len());
+    println!("{:?}", sol.get("X"));
+
     0
   }
 }
