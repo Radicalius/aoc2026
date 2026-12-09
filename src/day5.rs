@@ -149,8 +149,8 @@ impl Day5Solution {
   }
 }
 
-impl<'a> Solution<'a> for Day5Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
+impl Solution for Day5Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let buttons = Day5Solution::parse(inp);
     let mut cache: HashSet<i64> = HashSet::new();
 
@@ -159,7 +159,7 @@ impl<'a> Solution<'a> for Day5Solution {
     SolutionOutput::I(cache.iter().sum())
   }
   
-  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     let buttons = Day5Solution::parse(inp);
     let mut cache: [bool; 10000] = [false; 10000];
 

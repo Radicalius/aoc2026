@@ -16,8 +16,8 @@ impl Day2Solution {
   }
 }
 
-impl<'a> Solution<'a> for Day2Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
+impl Solution for Day2Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let mut position = 0;
     let mut dist = 0;
 
@@ -47,7 +47,7 @@ impl<'a> Solution<'a> for Day2Solution {
     return SolutionOutput::I(dist);
   }
 
-  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     let mut sorted = inp.chars().collect::<Vec<char>>();
     sorted.sort_by(|a,b: &char| Day2Solution::to_sort_score(*a).cmp(&Day2Solution::to_sort_score(*b)));
     return self.part1(&sorted.into_iter().collect::<String>());

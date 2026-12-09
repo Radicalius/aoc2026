@@ -114,8 +114,8 @@ impl Day7Solution {
   }
 }
 
-impl<'b> Solution<'b> for Day7Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'b> {
+impl Solution for Day7Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let instr = Day7Solution::parse(inp);
     
     let sol = Day7Solution::apply_rules(&instr);
@@ -124,7 +124,7 @@ impl<'b> Solution<'b> for Day7Solution {
     SolutionOutput::Coord(*res)
   }
 
-  fn part2(&self, inp: &str) -> SolutionOutput<'b> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     let mut instr = Day7Solution::parse(inp);
     let mut inst_map: HashMap<&str, Vec<&LocationInstruction<'_>>> = HashMap::new();
 

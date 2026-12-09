@@ -43,8 +43,8 @@ impl Day3Solution {
   }
 }
 
-impl<'a> Solution<'a> for Day3Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
+impl<'a> Solution for Day3Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let parsed = Day3Solution::parse(inp);
     let mut count = 0;
 
@@ -69,7 +69,7 @@ impl<'a> Solution<'a> for Day3Solution {
     return SolutionOutput::I(count);
   }
 
-  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     let parsed = Day3Solution::parse(inp);
     let mut count = 0;
 

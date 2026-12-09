@@ -50,13 +50,13 @@ impl Day1Solution {
     }
 }
 
-impl<'a> Solution<'a> for Day1Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
+impl Solution for Day1Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let parsed = self.parse(inp);
     return SolutionOutput::I(self.top_or_bottom_product(parsed, true));
   }
 
-  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     let parsed = self.parse(inp);
     return SolutionOutput::I(self.top_or_bottom_product(parsed, false));
   }

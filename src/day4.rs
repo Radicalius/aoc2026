@@ -30,8 +30,8 @@ impl Day4Solution {
   }
 }
 
-impl<'a> Solution<'a> for Day4Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
+impl Solution for Day4Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let mut cost: i64 = 0;
     for barcode in inp.split("\n") {
       if barcode.len() == 0 {
@@ -44,7 +44,7 @@ impl<'a> Solution<'a> for Day4Solution {
     return SolutionOutput::I(cost);
   }
 
-  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     return SolutionOutput::I(Day4Solution::price_barcode(&inp.replace("\n", "")));
   }
 }

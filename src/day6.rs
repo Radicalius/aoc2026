@@ -182,15 +182,15 @@ impl Day6Solution {
   }
 }
 
-impl<'a> Solution<'a> for Day6Solution {
-  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
+impl Solution for Day6Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput {
     let mut graph = Day6Solution::parse(inp);
     let grid = Day6Solution::build_grid(&mut graph, 0, false);
 
     SolutionOutput::I(grid[grid.len() / 2][grid.len() / 2] as i64)
   }
   
-  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+  fn part2(&self, inp: &str) -> SolutionOutput {
     let r_one_x = 47;
     let r_one_y = 30;
     let r_two_x = 29;

@@ -16,13 +16,13 @@ mod day7;
 mod day8;
 
 #[derive(Debug)]
-pub enum SolutionOutput<'a> {
+pub enum SolutionOutput {
     I(i64),
-    Str(&'a str),
+    Str(String),
     Coord((i64, i64))
 }
 
-impl<'a> Display for SolutionOutput<'a> {
+impl<'a> Display for SolutionOutput {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         return match self {
             SolutionOutput::I(i) => Display::fmt(i,f),
@@ -32,9 +32,9 @@ impl<'a> Display for SolutionOutput<'a> {
     }
 }
 
-pub trait Solution<'a> {
-    fn part1(&self, inp: &str) -> SolutionOutput<'a>;
-    fn part2(&self, inp: &str) -> SolutionOutput<'a>;
+pub trait Solution {
+    fn part1(&self, inp: &str) -> SolutionOutput;
+    fn part2(&self, inp: &str) -> SolutionOutput;
 }
 
 #[derive(Parser, Debug)]
