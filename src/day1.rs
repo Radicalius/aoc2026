@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::Solution;
+use crate::{Solution, SolutionOutput};
 
 pub struct Day1Solution {}
 
@@ -50,14 +50,14 @@ impl Day1Solution {
     }
 }
 
-impl Solution for Day1Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'a> Solution<'a> for Day1Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
     let parsed = self.parse(inp);
-    return self.top_or_bottom_product(parsed, true);
+    return SolutionOutput::I(self.top_or_bottom_product(parsed, true));
   }
 
-  fn part2(&self, inp: &str) -> i64 {
+  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
     let parsed = self.parse(inp);
-    return self.top_or_bottom_product(parsed, false);
+    return SolutionOutput::I(self.top_or_bottom_product(parsed, false));
   }
 }

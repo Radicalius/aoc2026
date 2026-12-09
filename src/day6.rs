@@ -1,4 +1,4 @@
-use crate::Solution;
+use crate::{Solution, SolutionOutput};
 
 struct LightGraphNode {
   id: usize,
@@ -182,15 +182,15 @@ impl Day6Solution {
   }
 }
 
-impl Solution for Day6Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'a> Solution<'a> for Day6Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
     let mut graph = Day6Solution::parse(inp);
     let grid = Day6Solution::build_grid(&mut graph, 0, false);
 
-    grid[grid.len() / 2][grid.len() / 2] as i64
+    SolutionOutput::I(grid[grid.len() / 2][grid.len() / 2] as i64)
   }
   
-  fn part2(&self, inp: &str) -> i64 {
+  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
     let r_one_x = 47;
     let r_one_y = 30;
     let r_two_x = 29;
@@ -201,7 +201,7 @@ impl Solution for Day6Solution {
     let mut graph = Day6Solution::parse(inp);
 
     if graph.nodes.len() < 2027 {
-      return 0;
+      return SolutionOutput::Coord((0, 0));
     }
 
     for corner in 0..4 {
@@ -225,7 +225,7 @@ impl Solution for Day6Solution {
         let _2026_ry = r_one_y  + (_2026_y as i64 - one_y as i64);
 
         if one_to_two_offset_match && one_to_three_offset_match && two_to_three_offset_match {
-          return _2026_rx * 100 + _2026_ry;
+          return SolutionOutput::Coord((_2026_rx, _2026_ry));
         }
 
         graph.clear();
@@ -233,6 +233,6 @@ impl Solution for Day6Solution {
       }
     }
 
-    0
+    return SolutionOutput::Coord((0, 0));
   }
 }

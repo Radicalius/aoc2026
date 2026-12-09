@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{Solution, day7::LocationInstructionType::{Absolute, Between, Relative}};
+use crate::{Solution, SolutionOutput, day7::LocationInstructionType::{Absolute, Between, Relative}};
 
 #[derive(Debug, PartialEq, Clone)]
 enum LocationInstructionType {
@@ -114,17 +114,17 @@ impl Day7Solution {
   }
 }
 
-impl Solution for Day7Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'b> Solution<'b> for Day7Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'b> {
     let instr = Day7Solution::parse(inp);
     
     let sol = Day7Solution::apply_rules(&instr);
 
     let res = sol.get("SHOVEL").unwrap();
-    res.0 * 1000000 + res.1
+    SolutionOutput::Coord(*res)
   }
 
-  fn part2(&self, inp: &str) -> i64 {
+  fn part2(&self, inp: &str) -> SolutionOutput<'b> {
     let mut instr = Day7Solution::parse(inp);
     let mut inst_map: HashMap<&str, Vec<&LocationInstruction<'_>>> = HashMap::new();
 
@@ -179,6 +179,6 @@ impl Solution for Day7Solution {
     println!("{:?}", sol.len());
     println!("{:?}", sol.get("X"));
 
-    0
+    SolutionOutput::Coord((0,0))
   }
 }

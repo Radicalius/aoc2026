@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::Solution;
+use crate::{Solution, SolutionOutput};
 
 #[derive(Debug)]
 #[derive(Copy, Clone)]
@@ -149,17 +149,17 @@ impl Day5Solution {
   }
 }
 
-impl Solution for Day5Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'a> Solution<'a> for Day5Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
     let buttons = Day5Solution::parse(inp);
     let mut cache: HashSet<i64> = HashSet::new();
 
     Day5Solution::part1_recurse(&buttons, 3, 0, &mut cache);
 
-    cache.iter().sum()
+    SolutionOutput::I(cache.iter().sum())
   }
   
-  fn part2(&self, inp: &str) -> i64 {
+  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
     let buttons = Day5Solution::parse(inp);
     let mut cache: [bool; 10000] = [false; 10000];
 
@@ -172,6 +172,6 @@ impl Solution for Day5Solution {
       }
     }
 
-    sum
+    SolutionOutput::I(sum)
   }
 }

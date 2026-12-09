@@ -1,4 +1,4 @@
-use crate::Solution;
+use crate::{Solution, SolutionOutput};
 
 pub struct Day2Solution {}
 
@@ -16,8 +16,8 @@ impl Day2Solution {
   }
 }
 
-impl Solution for Day2Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'a> Solution<'a> for Day2Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
     let mut position = 0;
     let mut dist = 0;
 
@@ -44,10 +44,10 @@ impl Solution for Day2Solution {
       position = target;
     }
 
-    return dist;
+    return SolutionOutput::I(dist);
   }
 
-  fn part2(&self, inp: &str) -> i64 {
+  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
     let mut sorted = inp.chars().collect::<Vec<char>>();
     sorted.sort_by(|a,b: &char| Day2Solution::to_sort_score(*a).cmp(&Day2Solution::to_sort_score(*b)));
     return self.part1(&sorted.into_iter().collect::<String>());

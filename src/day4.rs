@@ -1,4 +1,4 @@
-use crate::Solution;
+use crate::{Solution, SolutionOutput};
 
 pub struct Day4Solution {}
 
@@ -30,8 +30,8 @@ impl Day4Solution {
   }
 }
 
-impl Solution for Day4Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'a> Solution<'a> for Day4Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
     let mut cost: i64 = 0;
     for barcode in inp.split("\n") {
       if barcode.len() == 0 {
@@ -41,10 +41,10 @@ impl Solution for Day4Solution {
       cost += Day4Solution::price_barcode(barcode);
     }
 
-    return cost;
+    return SolutionOutput::I(cost);
   }
 
-  fn part2(&self, inp: &str) -> i64 {
-    return Day4Solution::price_barcode(&inp.replace("\n", ""));
+  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
+    return SolutionOutput::I(Day4Solution::price_barcode(&inp.replace("\n", "")));
   }
 }

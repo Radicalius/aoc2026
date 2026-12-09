@@ -1,4 +1,4 @@
-use crate::Solution;
+use crate::{Solution, SolutionOutput};
 
 struct SparseSet {
   elems: Vec<(u32, u32)>,
@@ -43,8 +43,8 @@ impl Day3Solution {
   }
 }
 
-impl Solution for Day3Solution {
-  fn part1(&self, inp: &str) -> i64 {
+impl<'a> Solution<'a> for Day3Solution {
+  fn part1(&self, inp: &str) -> SolutionOutput<'a> {
     let parsed = Day3Solution::parse(inp);
     let mut count = 0;
 
@@ -66,10 +66,10 @@ impl Solution for Day3Solution {
       }
     }
 
-    return count;
+    return SolutionOutput::I(count);
   }
 
-  fn part2(&self, inp: &str) -> i64 {
+  fn part2(&self, inp: &str) -> SolutionOutput<'a> {
     let parsed = Day3Solution::parse(inp);
     let mut count = 0;
 
@@ -110,6 +110,6 @@ impl Solution for Day3Solution {
       }
     }
 
-    return count;
+    return SolutionOutput::I(count);
   }
 }

@@ -1,3 +1,5 @@
+use std::fmt::Debug;
+use std::fmt::Display;
 use std::fs;
 use std::process;
 use std::time::Instant;
@@ -11,10 +13,28 @@ mod day4;
 mod day5;
 mod day6;
 mod day7;
+mod day8;
 
-pub trait Solution {
-    fn part1(&self, inp: &str) -> i64;
-    fn part2(&self, inp: &str) -> i64;
+#[derive(Debug)]
+pub enum SolutionOutput<'a> {
+    I(i64),
+    Str(&'a str),
+    Coord((i64, i64))
+}
+
+impl<'a> Display for SolutionOutput<'a> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        return match self {
+            SolutionOutput::I(i) => Display::fmt(i,f),
+            SolutionOutput::Str(s) => Display::fmt(s,f),
+            SolutionOutput::Coord(c) => write!(f, "({},{})", c.0, c.1)
+        }
+    }
+}
+
+pub trait Solution<'a> {
+    fn part1(&self, inp: &str) -> SolutionOutput<'a>;
+    fn part2(&self, inp: &str) -> SolutionOutput<'a>;
 }
 
 #[derive(Parser, Debug)]
@@ -40,7 +60,8 @@ fn main() {
         Box::from(day4::Day4Solution{}),
         Box::from(day5::Day5Solution{}),
         Box::from(day6::Day6Solution{}),
-        Box::from(day7::Day7Solution{})
+        Box::from(day7::Day7Solution{}),
+        Box::from(day8::Day8Solution{})
     ];
 
     let args = Args::parse();
