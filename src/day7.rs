@@ -1,39 +1,69 @@
 use std::collections::HashMap;
 
-use crate::{Solution, SolutionOutput, day7::LocationInstructionType::{Absolute, Between, Relative}};
-
-#[derive(Debug, PartialEq, Clone)]
-enum LocationInstructionType {
-  Absolute,
-  Relative,
-  Between
-}
+use crate::{Solution, SolutionOutput};
 
 #[derive(Debug, Clone)]
 struct LocationInstruction<'a> {
-  instruction_type: LocationInstructionType,
   target: &'a str,
   x: i64,
   y: i64,
   a: Option<&'a str>,
   b: Option<&'a str>,
-  coef: f64
+  coef_a: f64,
+  coef_b: f64
 }
 
 impl<'a> LocationInstruction<'a> {
-  fn new(inp: &'a str) -> LocationInstruction<'a> {
+  fn parse(inp: &'a str) -> Vec<LocationInstruction<'a>> {
+    let mut res: Vec<LocationInstruction<'a>> = vec![];
+
     if inp.contains("is at") {
       let parts = inp.split(" is at ").collect::<Vec<&'a str>>();
       let coords = parts[1].split(",").collect::<Vec<&'a str>>();
       let x = coords[0].trim().parse::<i64>().unwrap();
       let y = coords[1].trim().parse::<i64>().unwrap();
-      return LocationInstruction { instruction_type: Absolute, target: parts[0], x, y, a: None, b: None, coef: 0.0 };
+      res.push(LocationInstruction { 
+        target: parts[0], 
+        x, 
+        y, 
+        a: None, 
+        b: None, 
+        coef_a: 0.0, 
+        coef_b: 0.0 });
     }
 
     if inp.contains("between") {
       let parts = inp.split(" is between ").collect::<Vec<&'a str>>();
       let operands = parts[1].split(" and ").collect::<Vec<&'a str>>();
-      return LocationInstruction { instruction_type: Between, target: parts[0], x: 0, y: 0, a: Some(operands[0]), b: Some(operands[1]), coef: 0.5 }
+      res.push(LocationInstruction { 
+        target: parts[0], 
+        x: 0, 
+        y: 0, 
+        a: Some(operands[0]), 
+        b: Some(operands[1]), 
+        coef_a: 1.0/2.0,
+        coef_b: 1.0/2.0 
+      });
+
+      res.push(LocationInstruction { 
+        target: operands[0], 
+        x: 0, 
+        y: 0, 
+        a: Some(parts[0]), 
+        b: Some(operands[1]), 
+        coef_a: 2.0,
+        coef_b: -1.0
+      });
+
+      res.push(LocationInstruction { 
+        target: operands[1], 
+        x: 0, 
+        y: 0, 
+        a: Some(parts[0]), 
+        b: Some(operands[0]), 
+        coef_a: 2.0,
+        coef_b: -1.0
+      });
     }
 
     if inp.contains("from") {
@@ -42,35 +72,58 @@ impl<'a> LocationInstruction<'a> {
       let coords = parts2[0].split(",").collect::<Vec<&'a str>>();
       let x = coords[0].trim().parse::<i64>().unwrap();
       let y = coords[1].trim().parse::<i64>().unwrap();
-      return LocationInstruction { instruction_type: Relative, target: parts[0], x: x, y: y, a: Some(parts2[1]), b: None, coef: 0.0 }
+      res.push(LocationInstruction {
+        target: parts[0], 
+        x: x, 
+        y: y, 
+        a: Some(parts2[1]), 
+        b: None, 
+        coef_a: 1.0,
+        coef_b: 0.0,
+      });
+
+      res.push(LocationInstruction {
+        target: parts2[1], 
+        x: -x, 
+        y: -y, 
+        a: Some(parts[0]), 
+        b: None, 
+        coef_a: 1.0,
+        coef_b: 0.0,
+      });
     }
 
-    panic!("malformed instruction: {}", inp);
+    res
   }
 
   fn evaluate(&self, sol: &mut HashMap<&'a str, (i64, i64)>) -> Option<(i64, i64)> {
-    return match self.instruction_type {
-      Absolute =>  Some((self.x, self.y)),
-      Relative => match sol.get(self.a.unwrap()) {
-        Some(x) => Some((x.0 + self.x, x.1 + self.y)),
-        None => None
-      },
-      Between => {
-        let a_opt = sol.get(self.a.unwrap());
-        let b_opt = sol.get(self.b.unwrap());
-        if a_opt.is_none() || b_opt.is_none() {
-          return None
-        }
+    if self.a.is_some() && sol.get(self.a.unwrap()).is_none() {
+      return None;
+    }
 
-        let a= a_opt.unwrap();
-        let b = b_opt.unwrap();
+    if self.b.is_some() && sol.get(self.b.unwrap()).is_none() {
+      return None;
+    }
 
-        let dx = ((b.0 - a.0) as f64 * self.coef) as i64;
-        let dy = ((b.1 - a.1) as f64 * self.coef) as i64;
+    let mut res = (self.x as f64,self.y as f64);
 
-        Some((a.0 + dx, a.1 + dy))
-      }
-    };
+    if self.a.is_some() {
+      let a_coords = sol.get(self.a.unwrap()).unwrap();
+      res = (
+        res.0 + a_coords.0 as f64 * self.coef_a,
+        res.1 + a_coords.1 as f64 * self.coef_a,
+      );
+    }
+
+    if self.b.is_some() {
+      let b_coords = sol.get(self.b.unwrap()).unwrap();
+      res = (
+        res.0 + b_coords.0 as f64 * self.coef_b,
+        res.1 + b_coords.1 as f64 * self.coef_b,
+      );
+    }
+
+    Some((res.0 as i64, res.1 as i64))
   }
 }
 
@@ -84,8 +137,8 @@ impl Day7Solution {
         continue;
       }
 
-      let instr = LocationInstruction::new(line);
-      res.push(instr);
+      let instr = LocationInstruction::parse(line);
+      res.extend(instr);
     }
 
     res
@@ -122,74 +175,7 @@ impl Solution for Day7Solution {
   }
 
   fn part2(&self, inp: &str) -> SolutionOutput {
-    let mut instr = Day7Solution::parse(inp);
-    let mut inst_map: HashMap<&str, Vec<&LocationInstruction<'_>>> = HashMap::new();
-
-    let mut derived: Vec<LocationInstruction<'_>> = vec![];
-    for inst in &instr {
-      if inst.instruction_type == Relative {
-        let rev_rule = LocationInstruction { instruction_type: Relative, target: inst.a.unwrap(), x: -inst.x, y: -inst.y, a: Some(inst.target), b: None, coef: 0.0 };
-        derived.push(rev_rule);
-      }
-    }
-
-    instr.extend(derived);
-
-    for inst in &instr {
-      if !inst_map.contains_key(inst.target) {
-        inst_map.insert(inst.target, vec![]);
-      }
-
-      inst_map.get_mut(inst.target).unwrap().push(inst);
-    }
-
-    derived = vec![];
-
-    for inst in &instr {
-      if inst.instruction_type == Between {
-        if inst_map.contains_key(inst.a.unwrap()) {
-          for inst2 in inst_map.get(inst.a.unwrap()).unwrap() {
-            if inst2.instruction_type == Relative && inst2.a.unwrap() == inst.target {
-              derived.push(LocationInstruction { instruction_type: Relative, target: inst.b.unwrap(), x: 2 * inst2.x, y: 2 * inst2.y, a: inst.a, b: None, coef: 0.0 });
-              derived.push(LocationInstruction { instruction_type: Relative, target: inst.a.unwrap(), x: -2 * inst2.x, y: -2 * inst2.y, a: inst.b, b: None, coef: 0.0 });
-            }
-
-            if inst2.instruction_type == Between && inst2.a.unwrap() == inst.target {
-              derived.push(LocationInstruction { instruction_type: Between, target: inst.target, x: 0, y: 0, a: inst.b, b: inst2.b, coef: 1.0/3.0 });
-              derived.push(LocationInstruction { instruction_type: Between, target: inst2.target, x: 0, y: 0, a: inst2.b, b: inst.b, coef: 1.0/3.0 });
-            }
-
-            if inst2.instruction_type == Between && inst2.b.unwrap() == inst.target {
-              derived.push(LocationInstruction { instruction_type: Between, target: inst.target, x: 0, y: 0, a: inst.b, b: inst2.a, coef: 1.0/3.0 });
-              derived.push(LocationInstruction { instruction_type: Between, target: inst2.target, x: 0, y: 0, a: inst2.a, b: inst.b, coef: 1.0/3.0 });
-            }
-          }
-        }
-
-        if inst_map.contains_key(inst.b.unwrap()) {
-          for inst2 in inst_map.get(inst.b.unwrap()).unwrap() {
-            if inst2.instruction_type == Relative && inst2.a.unwrap() == inst.target {
-              derived.push(LocationInstruction { instruction_type: Relative, target: inst.a.unwrap(), x: 2 * inst2.x, y: 2 * inst2.y, a: inst.b, b: None, coef: 0.0 });
-              derived.push(LocationInstruction { instruction_type: Relative, target: inst.b.unwrap(), x: -2 * inst2.x, y: -2 * inst2.y, a: inst.a, b: None, coef: 0.0 });
-            }
-
-            if inst2.instruction_type == Between && inst2.a.unwrap() == inst.target {
-              derived.push(LocationInstruction { instruction_type: Between, target: inst.target, x: 0, y: 0, a: inst.a, b: inst2.b, coef: 1.0/3.0 });
-              derived.push(LocationInstruction { instruction_type: Between, target: inst2.target, x: 0, y: 0, a: inst2.b, b: inst.a, coef: 1.0/3.0 });
-            }
-
-            if inst2.instruction_type == Between && inst2.b.unwrap() == inst.target {
-              derived.push(LocationInstruction { instruction_type: Between, target: inst.target, x: 0, y: 0, a: inst.a, b: inst2.a, coef: 1.0/3.0 });
-              derived.push(LocationInstruction { instruction_type: Between, target: inst2.target, x: 0, y: 0, a: inst2.a, b: inst.a, coef: 1.0/3.0 });
-            }
-          }
-        }
-      }
-    }
-
-    instr.extend(derived);
-
-    //println!("{:#?}", instr);
+    let instr = Day7Solution::parse(inp);
 
     let sol = Day7Solution::apply_rules(&instr);
 
