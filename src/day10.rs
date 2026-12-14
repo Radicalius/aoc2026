@@ -1,5 +1,5 @@
 use std::cmp::Reverse;
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, LinkedList};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
@@ -105,8 +105,9 @@ impl BoardState {
       if cache.contains_key(&bot) {
         n = *cache.get(&bot).unwrap();
       } else {
-        n = Day10Solution::find_shelter(&self.parent, bot.0, bot.1, &mut HashSet::new());
-      }    
+        n = Day10Solution::find_shelter(&self.parent, bot.0, bot.1);
+        cache.insert(*bot, n);
+      }
       
       if n > m {
         m = n;
@@ -150,59 +151,70 @@ impl Day10Solution {
     res
   }
 
-  fn find_shelter(b: &Board, x: usize, y: usize, visited: &mut HashSet<(usize, usize)>) -> usize {
-    visited.insert((x, y));
-    
-    if b.get(x, y) == Tile::Shelter {
-      return 0;
+  fn find_shelter(b: &Board, x: usize, y: usize) -> usize {
+    let mut q: LinkedList<(usize, usize, usize)> = LinkedList::new();
+    let mut best: HashMap<(usize, usize), i64> = HashMap::new();
+    q.push_back((x,y,0));
+    best.insert((x, y), 0);
+
+    while !q.is_empty() {
+      let head = q.pop_front().unwrap();
+      if b.get(head.0, head.1) == Tile::Shelter {
+        return head.2;
+      }
+
+      for m in vec![(1,0), (0, 1), (-1, 0), (0, -1)] {
+        let nx = (head.0 as i64 + m.0) as usize;
+        let ny = (head.1 as i64 + m.1) as usize;
+
+        if b.get(nx, ny) == Tile::Wall {
+          continue;
+        }
+
+        if best.contains_key(&(nx, ny)) && *best.get(&(nx, ny)).unwrap() < head.2 as i64 + 1 {
+          continue;
+        }
+
+        q.push_back((nx, ny, head.2 + 1));
+        best.insert((nx, ny), head.2 as i64 + 1);
+      }
     }
 
-    let mut m = 100000000;
-
-    for off in vec![(1,0), (0,1), (-1,0), (0, -1)] {
-      let nx = (x as i32 + off.0) as usize;
-      let ny = (y as i32 + off.1) as usize;
-      if visited.contains(&(nx, ny)) {
-        continue;
-      }
-
-      if b.get(nx, ny) == Tile::Wall {
-        continue;
-      }
-
-      let res = Day10Solution::find_shelter(b, nx, ny, visited);
-      if res < m {
-        m = res;
-      }
-    }
-
-    m + 1
+    0
   }
 
   fn broadcast_find_shelter(b: Rc<Board>) -> i64 {
     let mut p: PriorityQueue<BoardState, Reverse<i64>> = PriorityQueue::new();
-    let mut s: HashSet<BoardState> = HashSet::new();
+    let mut s: HashMap<BoardState, i64> = HashMap::new();
     let mut c: HashMap<(usize, usize), usize> = HashMap::new();
 
-    p.push(BoardState::new(b), Reverse(0));
+    p.push(BoardState::new(b.clone()), Reverse(0));
+    s.insert(BoardState::new(b.clone()), 0);
 
     while !p.is_empty() {
       let head = p.pop().unwrap();
+      if s.contains_key(&head.0) && head.0.dist > *s.get(&head.0).unwrap() {
+        continue;
+      } 
+
       if head.0.finished() {
         return head.0.dist;
       }
 
       for m in vec![(1,0), (0, 1), (-1, 0), (0, -1)] {
         let new = head.0.mov(m.0, m.1);
-        if s.contains(&new) {
+
+        if s.contains_key(&new) && new.dist >= *s.get(&new).unwrap() {
           continue;
         }
 
         let h = new.heuristic(&mut c);
-        //println!("{}", h);
+        let dist = new.dist;
 
-        s.insert(new.clone());
-        p.push(new, Reverse(head.0.dist + 1 + h));
+        s.insert(new.clone(), dist);
+
+        p.remove(&new);
+        p.push(new, Reverse(dist + h));
       }
     }
 
@@ -218,7 +230,7 @@ impl Solution for Day10Solution {
     for board in &boards {
       let mut sum = 0;
       for robot in &board.robots {
-        let res = Day10Solution::find_shelter(board, robot.0, robot.1, &mut HashSet::new());
+        let res = Day10Solution::find_shelter(board, robot.0, robot.1);
         sum += res;
       }
 
@@ -233,8 +245,8 @@ impl Solution for Day10Solution {
 
     let mut res = 1 as i64;
     for board in boards {
-      println!("in");
-      res *= Day10Solution::broadcast_find_shelter(Rc::from(board));
+      let sol = Day10Solution::broadcast_find_shelter(Rc::from(board));
+      res *= sol;
     }
 
     SolutionOutput::I(res)
