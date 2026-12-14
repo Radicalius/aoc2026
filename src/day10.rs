@@ -1,4 +1,9 @@
-use std::collections::HashSet;
+use std::cmp::Reverse;
+use std::collections::{HashMap, HashSet};
+use std::hash::{Hash, Hasher};
+use std::rc::Rc;
+
+use priority_queue::PriorityQueue;
 
 use crate::{Solution, SolutionOutput};
 
@@ -55,6 +60,77 @@ impl Board {
   }
 }
 
+#[derive(Clone)]
+struct BoardState {
+  parent: Rc<Board>,
+  bot_pos: Vec<(usize, usize)>,
+  dist: i64
+}
+
+impl BoardState {
+  fn new(b: Rc<Board>) -> BoardState {
+    BoardState { parent: b.clone(), bot_pos: b.robots.clone(), dist: 0 }
+  }
+
+  fn mov(&self, dx: i64, dy: i64) -> BoardState {
+    let mut new_bots = Vec::new();
+    for bot in &self.bot_pos {
+      let nx = (bot.0 as i64 + dx) as usize;
+      let ny = (bot.1 as i64 + dy) as usize;
+      if self.parent.get(nx, ny) != Tile::Wall {
+        new_bots.push((nx, ny));
+      } else {
+        new_bots.push(bot.clone());
+      }
+    }
+
+    BoardState { parent: self.parent.clone(), bot_pos: new_bots, dist: self.dist + 1 }
+  }
+
+  fn finished(&self) -> bool {
+    for pos in &self.bot_pos {
+      if self.parent.get(pos.0, pos.1) != Tile::Shelter {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  fn heuristic(&self, cache: &mut HashMap<(usize, usize), usize>) -> i64 {
+    let mut m = 0;
+
+    for bot in &self.bot_pos {
+      let mut n = 0;
+      if cache.contains_key(&bot) {
+        n = *cache.get(&bot).unwrap();
+      } else {
+        n = Day10Solution::find_shelter(&self.parent, bot.0, bot.1, &mut HashSet::new());
+      }    
+      
+      if n > m {
+        m = n;
+      }
+    }
+
+    m as i64
+  }
+}
+
+impl PartialEq for BoardState {
+  fn eq(&self, other: &Self) -> bool {
+    self.bot_pos == other.bot_pos
+  }
+}
+
+impl Eq for BoardState {}
+
+impl<'a> Hash for BoardState {
+  fn hash<H: Hasher>(&self, state: &mut H) {
+    self.bot_pos.hash(state);
+  }
+}
+
 pub struct Day10Solution {}
 
 impl Day10Solution {
@@ -102,6 +178,36 @@ impl Day10Solution {
 
     m + 1
   }
+
+  fn broadcast_find_shelter(b: Rc<Board>) -> i64 {
+    let mut p: PriorityQueue<BoardState, Reverse<i64>> = PriorityQueue::new();
+    let mut s: HashSet<BoardState> = HashSet::new();
+    let mut c: HashMap<(usize, usize), usize> = HashMap::new();
+
+    p.push(BoardState::new(b), Reverse(0));
+
+    while !p.is_empty() {
+      let head = p.pop().unwrap();
+      if head.0.finished() {
+        return head.0.dist;
+      }
+
+      for m in vec![(1,0), (0, 1), (-1, 0), (0, -1)] {
+        let new = head.0.mov(m.0, m.1);
+        if s.contains(&new) {
+          continue;
+        }
+
+        let h = new.heuristic(&mut c);
+        //println!("{}", h);
+
+        s.insert(new.clone());
+        p.push(new, Reverse(head.0.dist + 1 + h));
+      }
+    }
+
+    0
+  }
 }
 
 impl Solution for Day10Solution {
@@ -123,6 +229,14 @@ impl Solution for Day10Solution {
   }
 
   fn part2(&self, inp: &str) -> SolutionOutput {
-    SolutionOutput::I(0)
+     let boards = Day10Solution::parse(inp);
+
+    let mut res = 1 as i64;
+    for board in boards {
+      println!("in");
+      res *= Day10Solution::broadcast_find_shelter(Rc::from(board));
+    }
+
+    SolutionOutput::I(res)
   }
 }

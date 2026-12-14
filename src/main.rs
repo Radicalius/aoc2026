@@ -6,6 +6,8 @@ use std::time::Instant;
 
 use clap::Parser;
 
+use crate::day8::Day8Solution;
+
 mod day1;
 mod day2;
 mod day3;
@@ -14,6 +16,7 @@ mod day5;
 mod day6;
 mod day7;
 mod day8;
+mod day10;
 
 #[derive(Debug)]
 pub enum SolutionOutput {
@@ -61,7 +64,9 @@ fn main() {
         Box::from(day5::Day5Solution{}),
         Box::from(day6::Day6Solution{}),
         Box::from(day7::Day7Solution{}),
-        Box::from(day8::Day8Solution{})
+        Box::from(day8::Day8Solution{}),
+        Box::from(day8::Day8Solution{}),
+        Box::from(day10::Day10Solution{})
     ];
 
     let args = Args::parse();
